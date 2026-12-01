@@ -1,0 +1,198 @@
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #1e5aa8;
+  transition: background-color 1.5s;
+  font-family: Arial, Helvetica, sans-serif;
+}
+body { display: flex; flex-direction: column; align-items: center; padding: 18px 12px 0; box-sizing: border-box; }
+.maquete { width: 100%; height: auto; display: block; }
+.rotulo { fill: #ffffff; font-size: 15px; font-weight: bold; paint-order: stroke; stroke: #1e5aa8; stroke-width: 6px; stroke-linejoin: round; }
+.linha-rotulo { stroke: #ffffff; stroke-width: 1.2; opacity: 0.7; }
+.rotulo-g { opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.rotulo-g.visivel { opacity: 1; }
+.rotulo-g .rotulo { stroke: #0f3566; }
+/* seta branca estilo Windows clássico */
+.alvo { cursor: pointer; outline: none; }
+.veu { transition: opacity 0.15s; }
+.painel-txt { fill: #ffffff; font-size: 15px; }
+.painel-val { fill: #ffffff; font-size: 15px; font-weight: bold; }
+.titulo { fill: #ffffff; font-size: 22px; font-weight: bold; }
+.subtitulo { fill: #cfe0f7; font-size: 14px; }
+
+/* ---------- widgets de clima ---------- */
+.local {
+  text-align: center; color: #fff; padding: 10px 26px 12px; border-radius: 16px; min-width: 190px;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+.local .rot { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.local .cidade { font-size: 24px; font-weight: 500; margin: 2px 0; }
+.local .agora { font-size: 15px; opacity: 0.95; }
+.local .aviso { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+.local { position: relative; cursor: pointer; }
+.local:hover, .local:focus-visible { background: rgba(255, 255, 255, 0.24); outline: none; }
+.local .trocar { font-size: 11px; opacity: 0.75; margin-top: 4px; }
+.busca {
+  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 6; width: 330px;
+  background: rgba(23, 70, 135, 0.97); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 14px;
+  padding: 10px; text-align: left; cursor: default; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+.busca[hidden] { display: none; }
+.busca input {
+  width: 100%; box-sizing: border-box; font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  padding: 8px 10px; border-radius: 9px; border: none; background: rgba(255, 255, 255, 0.92); color: #1e3f73;
+}
+.busca ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.busca li button, .busca .meu {
+  width: 100%; text-align: left; font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #fff;
+  background: transparent; border: none; border-radius: 8px; padding: 7px 8px; cursor: pointer;
+}
+.busca li button small { display: block; opacity: 0.7; font-size: 12px; }
+.busca li button:hover, .busca .meu:hover { background: rgba(255, 255, 255, 0.16); }
+.busca .meu { margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 0 8px 8px; }
+.busca .vazio { font-size: 13px; opacity: 0.75; padding: 6px 8px; }
+.clima {
+  width: 100%; display: grid; gap: 14px; margin-top: 6px;
+  grid-template-columns: 1.05fr 1.45fr 0.75fr 1.15fr 1fr; align-items: stretch;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #fff;
+}
+@media (max-width: 1100px) { .clima { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+.card {
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 18px;
+  padding: 10px 14px 12px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  display: flex; flex-direction: column; min-height: 170px;
+}
+.card .cab {
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.68);
+  padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.card .grande { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.card .txt { font-size: 13px; line-height: 1.4; }
+.card .rodape { margin-top: auto; padding-top: 8px; font-size: 11px; color: rgba(255, 255, 255, 0.6); }
+.card.alerta { background: rgba(120, 60, 40, 0.35); }
+.card.alerta.ok { background: rgba(255, 255, 255, 0.14); }
+.horas { display: flex; justify-content: space-between; gap: 4px; text-align: center; margin-top: 4px; }
+.horas div { flex: 1; font-size: 13px; }
+.horas .ic { font-size: 22px; margin: 4px 0; }
+.horas .t { font-weight: 600; font-size: 15px; }
+.horas .v { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+.barra { margin: 6px 0; }
+.barra .trilho { position: relative; height: 22px; border-radius: 6px; background: rgba(0, 0, 0, 0.18); overflow: hidden; }
+.barra .cheio { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: #ffffff; }
+.barra .cheio.ontem { background: rgba(255, 255, 255, 0.45); }
+.barra .nome { position: absolute; left: 8px; top: 3px; font-size: 13px; color: #1e3f73; font-weight: 600; }
+.barra .nome.claro { color: #fff; }
+.barra .val { float: right; font-size: 15px; font-weight: 600; }
+.barra .linha { display: flex; align-items: center; gap: 10px; }
+.barra .linha .trilho { flex: 1; }
+.fonte { width: 100%; text-align: left; font-size: 11px; color: rgba(255, 255, 255, 0.6); margin-top: 6px; font-family: Arial, sans-serif; }
+.fonte a { color: rgba(255, 255, 255, 0.8); }
+/* ---------- BMS ---------- */
+.bms { width: 100%; display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; margin-top: 40px; padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18); color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif; }
+@media (max-width: 1100px) { .bms { grid-template-columns: 1fr; gap: 28px; } }
+.bms h3 { margin: 0 0 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.6); }
+.telemetria { display: grid; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 700px) { .telemetria { grid-template-columns: repeat(2, 1fr); } }
+.tel { padding: 10px 16px 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.tel .rot { font-size: 11.5px; color: rgba(255, 255, 255, 0.55); }
+.tel .val { font-size: 22px; font-weight: 300; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.tel .val small { font-size: 12px; font-weight: 400; color: rgba(255, 255, 255, 0.5); margin-left: 1px; }
+.tel .val .sep { color: rgba(255, 255, 255, 0.3); margin: 0 4px; }
+.tel .faixa { font-size: 10.5px; color: rgba(255, 255, 255, 0.35); margin-top: 3px; }
+.aviso { color: #f3d88a; } .falha { color: #ffa59b; }
+.menu-falhas { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: 20px; }
+.menu-falhas button { font: 400 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  color: rgba(255, 255, 255, 0.62); background: none; border: none; border-top: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left; padding: 9px 0; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: color 0.15s; }
+.menu-falhas button::before { content: attr(data-emoji); font-size: 16px; line-height: 1; flex: none; opacity: 0.75; filter: grayscale(0.25); transition: opacity 0.15s, filter 0.15s, transform 0.15s; }
+.menu-falhas button:hover::before { opacity: 0.85; filter: none; }
+.menu-falhas button:hover { color: #fff; }
+.menu-falhas button[aria-pressed="true"] { color: #fff; font-weight: 500; }
+.menu-falhas button[aria-pressed="true"]::before { opacity: 1; filter: none; transform: scale(1.15); }
+.menu-falhas button:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }
+.diag { margin-top: 22px; padding: 2px 0 2px 14px; border-left: 2px solid #7fd6a0; }
+.diag.aviso { border-left-color: #f3d88a; color: #fff; }
+.diag.falha { border-left-color: #ffa59b; color: #fff; }
+.diag .tit { font-size: 15px; font-weight: 500; }
+.diag .acao { font-size: 13px; margin-top: 5px; color: rgba(255, 255, 255, 0.82); line-height: 1.45; }
+.diag .base { font-size: 11px; margin-top: 6px; color: rgba(255, 255, 255, 0.5); font-variant-numeric: tabular-nums; }
+.bms-remoto { margin-top: 28px; padding-top: 22px; grid-template-columns: 1fr; }
+.pacote { margin: 0; font: 11.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: rgba(255, 255, 255, 0.78);
+  white-space: pre; overflow-x: auto; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 10px; }
+.meta { font-size: 11px; color: rgba(255, 255, 255, 0.45); margin-top: 8px; }
+.alerta-remoto { font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.9); border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 10px; min-height: 40px; }
+.alerta-remoto b { font-weight: 500; }
+.registro { list-style: none; margin: 18px 0 0; padding: 0; max-height: 190px; overflow-y: auto; }
+.registro li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 12.5px; }
+.registro .hora { color: rgba(255, 255, 255, 0.45); font-variant-numeric: tabular-nums; }
+.registro .det { display: block; font-size: 11px; color: rgba(255, 255, 255, 0.5); margin-top: 2px; }
+.registro .falha b, .registro .aviso b { font-weight: 500; }
+.registro b { font-weight: 500; }
+.rodape-legenda { width: 100%; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin: 0 0 22px; }
+.legenda { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; font: 13px Arial, sans-serif; color: #cfe0f7; }
+.legenda .nota { margin-left: auto; }
+.legenda .tr { display: inline-block; width: 26px; height: 0; margin-right: 8px; vertical-align: middle; border-top: 3px solid; }
+.legenda .tr.energia { border-top: 4px solid #c0392b; box-shadow: 0 0 0 1.5px #1c1c1c; }
+.legenda .tr.sinal { border-color: #1e88e5; }
+.legenda .tr.dados { border-color: #fbc02d; }
+.tampa { transition: transform 0.5s cubic-bezier(.2,.8,.2,1); transform-box: fill-box; transform-origin: 0 100%; }
+.aberta .tampa { transform: translate(-4px, -30px) rotate(-10deg); }
+.noite { transition: opacity 1.5s; }
+body { transition: background-color 0.8s, padding-top 0.4s; }
+body.natal { padding-top: 46px; }
+.varal { position: fixed; top: 0; left: 0; right: 0; height: 44px; pointer-events: none; z-index: 50; }
+.varal svg { display: block; }
+.gorro { position: absolute; top: -22px; left: -22px; transform: rotate(-18deg); pointer-events: none; }
+
+/* ---------- topo: local + painéis Simulações e BMS ---------- */
+.topo { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: start; margin-bottom: 8px; }
+@media (max-width: 800px) { .topo { grid-template-columns: 1fr; } }
+.topo .busca { left: 0; transform: none; }
+.paineis { display: flex; flex-direction: column; gap: 6px; color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif; }
+.painel summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 500; padding: 6px 2px; user-select: none; }
+.painel summary::-webkit-details-marker { display: none; }
+.painel summary:hover { color: #ffe066; }
+.painel summary:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; border-radius: 4px; }
+.painel .chev { display: inline-block; font-size: 13px; transition: transform 0.2s; }
+.painel[open] .chev { transform: rotate(180deg); }
+.painel .conteudo { padding: 6px 0 12px; }
+/* ---------- rodapé: alerta à esquerda, equipe à direita ---------- */
+.bms-remoto.final { grid-template-columns: 1fr 1fr; align-items: end; }
+@media (max-width: 1100px) { .bms-remoto.final { grid-template-columns: 1fr; } }
+.equipe { position: relative; margin: 24px 0 0 auto; width: min(440px, 100%); }
+.equipe img { display: block; width: 100%; height: auto; }
+.equipe span { position: absolute; transform: translateX(-50%); color: #fff; font-size: 13px; white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+
+/* equipe rente ao fim da página */
+.bms-remoto.final { padding-bottom: 0; margin-bottom: 0; }
+.clima + .fonte { margin-top: 10px; }
+
+/* monitor do técnico (CSS) */
+.computador { display: flex; flex-direction: column; align-items: center; width: min(620px, 100%); }
+.monitor { width: 100%; padding: 12px 12px 0; border-radius: 18px; box-sizing: border-box;
+  background: linear-gradient(180deg, #f4f5f7, #d9dce1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.tela { background: #0f1f3a; border: 10px solid #111; border-radius: 6px; padding: 14px 16px 10px; min-height: 230px; box-sizing: border-box; }
+.tela h3 { margin-top: 0; }
+.tela .registro { max-height: 150px; }
+.queixo { height: 34px; }
+.pescoco { width: 22%; height: 52px; background: linear-gradient(90deg, #c9ccd2, #eef0f3 45%, #c3c6cc); }
+.pe { width: 32%; height: 8px; border-radius: 3px 3px 6px 6px; background: linear-gradient(180deg, #e6e8ec, #b9bcc2); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+
+.varal-fim { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; pointer-events: none; z-index: 0; }
+.varal-fim svg { display: block; }
+body.natal { position: relative; }
+.equipe, .computador { position: relative; z-index: 1; }
+
+.surpresa { display: none; }
+body.natal .surpresa { display: inline; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.1); transition: opacity 0.15s, transform 0.2s; }
+body.natal .aberta .surpresa { opacity: 1; animation: pula 0.7s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+body.natal .aberta .biscoito { transform-box: fill-box; transform-origin: 50% 100%; animation: balanca 1.2s ease-in-out 0.7s infinite alternate; }
+@keyframes pula { 0% { transform: scaleY(0.1); } 60% { transform: scaleY(1.12); } 80% { transform: scaleY(0.95); } 100% { transform: scaleY(1); } }
+@keyframes balanca { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }

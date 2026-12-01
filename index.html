@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoramento da Turbina Eólica</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+  <div class="local" id="cartaoLocal" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Clique para escolher outro lugar">
+    <div class="rot" id="rotLocal">Minha localização</div>
+    <div class="cidade" id="cidade" aria-live="polite">Localizando…</div>
+    <div class="agora" id="agoraClima">--° | --</div>
+    <div class="aviso" id="avisoLocal"></div>
+    <div class="trocar">trocar lugar ▾</div>
+    <div class="busca" id="busca" hidden>
+      <input type="search" id="buscaCidade" placeholder="Buscar cidade… (ex.: Osório, Natal)" aria-label="Buscar cidade" autocomplete="off">
+      <ul id="resultados"></ul>
+      <button type="button" class="meu" id="usarMeuLocal">📍 Usar minha localização</button>
+    </div>
+  </div>
+    <div class="paineis">
+      <details class="painel" id="painelSim">
+        <summary>Simulações <span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="conteudo">
+          <div class="menu-falhas" id="menuFalhas" role="group" aria-label="Cenário de simulação"></div>
+          <div class="diag" id="diag" aria-live="polite"><div class="tit" id="diagTit">—</div><div class="acao" id="diagAcao"></div><div class="base" id="diagBase"></div></div>
+        </div>
+      </details>
+      <details class="painel" id="painelBms">
+        <summary>BMS <span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="conteudo">
+          <div class="telemetria" id="telemetria"></div>
+        </div>
+      </details>
+    </div>
+  </header>
+  <!-- maquete SVG: geração → controle/armazenamento → cargas (off-grid) -->
+  <svg id="cena" class="maquete" viewBox="0 70 1500 545" role="group"
+       aria-label="Maquete animada: a mini turbina eólica carrega as baterias, que alimentam uma pequena fazenda; o Raspberry Pi monitora tudo">
+    <defs>
+      <pattern id="isopor" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="#f4f6f8"/>
+        <circle cx="5" cy="5" r="3.6" fill="#ffffff" stroke="#d9dee4" stroke-width="0.8"/>
+      </pattern>
+      <linearGradient id="grama" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7fae3e"/>
+        <stop offset="1" stop-color="#4e8a2a"/>
+      </linearGradient>
+      <linearGradient id="caixaPi" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#e3e7ec"/>
+      </linearGradient>
+      <filter id="sombra" x="-20%" y="-20%" width="140%" height="160%">
+        <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#0b2a55" flood-opacity="0.45"/>
+      </filter>
+      <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <g id="bases"></g>
+    <g id="ventoFx"></g>
+    <g id="cabos"></g>
+    <g id="energia" filter="url(#brilho)"></g>
+    <g id="objetos"></g>
+    <g id="rotulos"></g>
+    <g id="painel"></g>
+  </svg>
+
+
+  <!-- legenda dos cabos: logo abaixo da maquete -->
+  <div class="rodape-legenda">
+    <div class="legenda">
+      <span><i class="tr energia"></i>cabo de energia</span>
+      <span><i class="tr sinal"></i>sinal do vento (anemômetro)</span>
+      <span><i class="tr dados"></i>dados dos sensores → Pi</span>
+      <span class="nota" id="notaBateria">bateria 12 V, 7 Ah · tempo acelerado: 1 s na tela = 10 min</span>
+    </div>
+  </div>
+  <!-- widgets de clima (Open-Meteo) -->
+  <section class="clima" aria-label="Clima real na sua localização">
+    <div class="card alerta ok" id="cardAlerta">
+      <div class="cab">⚠️ Alertas</div>
+      <div class="grande" id="alertaTitulo">Carregando…</div>
+      <div class="txt" id="alertaTexto"></div>
+      <div class="rodape" id="alertaRodape">calculado a partir da previsão das próximas 24 h</div>
+    </div>
+    <div class="card">
+      <div class="cab" id="horasCab">🕒 Previsão por hora</div>
+      <div class="horas" id="horas"></div>
+    </div>
+    <div class="card" style="align-items:center">
+      <div class="cab" style="align-self:stretch">🌬️ Vento</div>
+      <svg id="bussola" viewBox="0 0 130 130" width="124" height="124" aria-label="Direção do vento"></svg>
+      <div class="txt" id="rajadaTxt" style="text-align:center">Rajadas: --</div>
+    </div>
+    <div class="card">
+      <div class="cab">📈 Vento hoje</div>
+      <div class="grande" id="ventoHojeTit">-- km/h</div>
+      <div class="txt" id="ventoHojeSub" style="opacity:.8"></div>
+      <svg id="graficoVento" viewBox="0 0 260 90" style="width:100%;height:auto;display:block" aria-label="Vento e rajadas ao longo do dia"></svg>
+      <div class="txt" id="resumoDia" style="font-size:12px;opacity:.85;margin-top:4px"></div>
+    </div>
+    <div class="card">
+      <div class="cab">📊 Comparação diária</div>
+      <div class="txt" id="compTexto">--</div>
+      <div class="barra">
+        <div class="linha"><div class="trilho"><div class="cheio" id="barHoje"></div><span class="nome">Hoje</span></div><span class="val" id="valHoje">--</span></div>
+      </div>
+      <div class="barra">
+        <div class="linha"><div class="trilho"><div class="cheio ontem" id="barOntem"></div><span class="nome claro">Ontem</span></div><span class="val" id="valOntem">--</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="fonte">Clima: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Cidade: BigDataCloud</div>
+  <!-- alerta ao técnico + registro; à direita, a equipe -->
+  <section class="bms bms-remoto final" aria-label="Diagnóstico remoto">
+    <div class="computador">
+      <div class="monitor">
+        <div class="tela">
+          <h3>Alerta ao técnico</h3>
+          <div class="alerta-remoto" id="alertaRemoto">Nenhum alerta. Sistema em operação normal.</div>
+          <div class="meta">texto-modelo; no protótipo, gerado pelo Gemini a partir do pacote de telemetria</div>
+          <ol class="registro" id="registro" aria-label="Registro de eventos"></ol>
+        </div>
+        <div class="queixo"></div>
+      </div>
+      <div class="pescoco"></div>
+      <div class="pe"></div>
+    </div>
+    <figure class="marca equipe">
+      <img src="equipe.png" alt="Equipe: Amanda, Riva e Hugo">
+      <span style="left: 12%; top: 48%">Amanda</span>
+      <span style="left: 50%; top: -6%">Riva</span>
+      <span style="left: 84%; top: 47%">Hugo</span>
+    </figure>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
